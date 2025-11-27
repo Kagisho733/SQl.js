@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.6.2/sql-wasm.js"></script>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      h1 {
+        color: #333;
+      }
+      input[type="text"],
+      input[type="number"] {
+        padding: 10px;
+        margin: 5px 0;
+        width: calc(100% - 22px);
+        box-sizing: border-box;
+      }
+      button {
+        padding: 10px 15px;
+        background-color: #28A745;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #218838;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Shopping list</h1>
+    <input type="text" id="itemInput" placeholder="Add new item" />
+    <input
+      type="number"
+      id="quantityInput"
+      placeholder="Quantity"
+      min="1"
+      value="1"
+    />
+    <button id="addItemButton" onclick="addShoppingItem()">Add Item</button>
+    <ul id="shoppingList"></ul>
+    <script>
+      let db;
+      async function initDb() {
+        const SQL = (locateFile = await initSqlJs({
+          locateFile: (file) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.6.2/${file}`,
+        }));
+        db = new SQL.Database();
+        db.run(
+          "CREATE TABLE shoppingList (id INTEGER PRIMARY KEY, item TEXT, quantity INTEGER)"
+        );
+        console.log("Database initialized");
+        displayShoppingList();
+      }
+      initDb()
+      function addShoppingItem(){
+        const item = document.getElementById("itemInput").value;
+        const quantity = parseInt(document.getElementById("quantityInput").value);
+        if (item && quantity) {
+          db.run("INSERT INTO shoppingList (item, quantity) VALUES (?, ?)", [item, quantity]);
+          console.log("Item added:", item, quantity);
+        } else {
+          console.log("Invalid input");
+        }
+        displayShoppingList();
+      }
+      function displayShoppingList() {
+        const res = db.exec("SELECT * FROM shoppingList");
+        const shoppingList = document.getElementById("shoppingList");
+        shoppingList.innerHTML = "";
+        console.log("Current shopping list:", res);
+        if (res.length > 0) {
+          res[0].values.forEach(([id, item, quantity]) => {
+            const li = document.createElement("li");
+            li.textContent = `${item} - Quantity: ${quantity}`;
+            shoppingList.appendChild(li);
+          });
+        } else {
+          shoppingList.innerHTML = "<li>No items in the shopping list.</li>";
+        }
+      }
+    </script>
+  </body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
